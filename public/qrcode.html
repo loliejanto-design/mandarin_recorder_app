@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Buat QR Code - Tugas</title>
+  <style>body{font-family:Arial, sans-serif; max-width:600px; margin:20px auto; text-align:center;} #qrcode{margin-top:16px;}</style>
+</head>
+<body>
+  <h2>QR Code untuk Tugas Rekaman</h2>
+  <p>Scan QR berikut untuk membuka halaman rekaman siswa:</p>
+  <div id="qrcode"></div>
+  <p><button id="refresh">Buat ulang</button></p>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    function makeQR() {
+      const container = document.getElementById('qrcode');
+      container.innerHTML = '';
+      const taskURL = window.location.origin + '/index.html';
+      new QRCode(container, { text: taskURL, width:200, height:200 });
+    }
+    document.getElementById('refresh').addEventListener('click', makeQR);
+    makeQR();
+  </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard Dosen - Rekaman</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; max-width:900px; margin:20px auto; padding:12px; }
+    table { width:100%; border-collapse: collapse; margin-top:12px; }
+    th, td { border:1px solid #ddd; padding:8px; text-align:left; }
+    th { background:#f4f4f4; }
+    audio { width:220px; }
+    .small { font-size:0.9rem; color:#555; }
+  </style>
+</head>
+<body>
+  <h2>Dashboard Dosen — Daftar Rekaman</h2>
+  <p class="small">Halaman ini menampilkan rekaman WAV yang dikirim siswa (terbaru di atas).</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Waktu</th>
+        <th>Nama</th>
+        <th>NRP</th>
+        <th>Instruksi</th>
+        <th>Audio</th>
+        <th>Nilai</th>
+        <th>Komentar</th>
+        <th>Simpan</th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      <tr><td colspan="8">Memuat...</td></tr>
+    </tbody>
+  </table>
+
+<script>
+async function loadList() {
+  try {
+    const res = await fetch('/list');
+    const data = await res.json();
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8">Belum ada rekaman.</td></tr>';
+      return;
+    }
+
+    data.forEach(item => {
+      const tr = document.createElement('tr');
+      const waktu = new Date(item.timestamp).toLocaleString();
+      const audioUrl = '/uploads/' + encodeURIComponent(item.filename);
+      tr.innerHTML = `
+        <td>${waktu}</td>
+        <td>${escapeHtml(item.name)}</td>
+        <td>${escapeHtml(item.nrp)}</td>
+        <td>${escapeHtml(item.instruksi)}</td>
+        <td><audio controls src="${audioUrl}"></audio></td>
+        <td><input type="number" id="nilai-${item.filename}" value="${item.nilai !== null ? item.nilai : ''}" style="width:70px"></td>
+        <td><input type="text" id="komentar-${item.filename}" value="${escapeHtml(item.komentar || '')}" style="width:200px"></td>
+        <td><button onclick="saveGrade('${item.filename}')">Simpan</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error(err);
+    document.getElementById('tbody').innerHTML = '<tr><td colspan="8">Gagal memuat data.</td></tr>';
+  }
+}
+
+function escapeHtml(s) {
+  if (!s) return '';
+  return s.toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function saveGrade(filename) {
+  const nilai = document.getElementById(`nilai-${filename}`).value;
+  const komentar = document.getElementById(`komentar-${filename}`).value;
+  try {
+    const res = await fetch('/grade', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ filename, nilai, komentar })
+    });
+    if (res.ok) {
+      alert('Nilai tersimpan');
+      loadList();
+    } else {
+      alert('Gagal menyimpan');
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Error saat menyimpan');
+  }
+}
+
+loadList();
+setInterval(loadList, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Latihan Rekaman - Siswa</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; max-width:720px; margin:24px auto; padding:12px; }
+    label { display:block; margin-top:8px; }
+    input, button, textarea { width:100%; padding:8px; margin-top:6px; box-sizing:border-box; }
+    audio { width:100%; margin-top:12px; }
+    .small { font-size:0.9rem; color:#555; }
+  </style>
+</head>
+<body>
+  <h2>Tugas Rekaman Bahasa Mandarin</h2>
+
+  <p><b>Instruksi:</b> <span id="instrText">请朗读：“你好，我是你的学生。”</span></p>
+
+  <label>Nama</label>
+  <input id="nama" placeholder="Masukkan nama lengkap" />
+
+  <label>NRP</label>
+  <input id="nrp" placeholder="Masukkan NRP" />
+
+  <label>Opsional: Instruksi / Soal (akan disimpan bersama rekaman)</label>
+  <input id="instruksi" placeholder='Contoh: 请用 "因为...所以..." 造句' />
+
+  <div style="margin-top:12px;">
+    <button id="btnStart">🎙 Mulai Rekam</button>
+    <button id="btnStop" disabled>⏹ Berhenti Rekam</button>
+    <button id="btnUpload" disabled>⬆ Kirim Jawaban</button>
+  </div>
+
+  <p id="status" class="small"></p>
+
+  <audio id="player" controls></audio>
+
+<script src="script.js"></script>
+</body>
+</html>
